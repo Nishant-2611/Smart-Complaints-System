@@ -1,0 +1,30 @@
+@import "tailwindcss";
+
+@theme {
+  --color-brand-primary: #113293;
+  --color-brand-dark: #0a1f5c;
+  --color-bg-main: #f4f6fc;
+  
+  --font-inter: "Inter", sans-serif;
+}
+
+@layer base {
+  body {
+    @apply bg-[#f4f6fc] text-slate-900 transition-colors duration-300;
+    font-family: var(--font-inter);
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .dark body {
+    @apply bg-[#0f172a] text-slate-100;
+  }
+}
+
+@layer utilities {
+  .text-brand-primary {
+    color: var(--color-brand-primary);
+  }
+  .bg-brand-primary {
+    background-color: var(--color-brand-primary);
+  }
+}
