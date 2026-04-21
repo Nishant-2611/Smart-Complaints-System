@@ -24,6 +24,15 @@ const User = sequelize.define('User', {
     type: DataTypes.ENUM('student', 'admin'),
     defaultValue: 'student',
   },
+  avatar: {
+    type: DataTypes.STRING,
+    allowNull: true,
+  },
+  googleId: {
+    type: DataTypes.STRING,
+    unique: true,
+    allowNull: true,
+  },
 }, {
   tableName: 'users',
   timestamps: true,

@@ -6,19 +6,24 @@ import {
     Clock, Smile, Users, ChevronRight, Paperclip
 } from 'lucide-react';
 import ResolutionModal from '../components/ResolutionModal';
+import Skeleton, { CardSkeleton, TableRowSkeleton } from '../components/Skeleton';
 
 const AdminDashboard = () => {
     const [complaints, setComplaints] = useState([]);
     const [selectedComplaint, setSelectedComplaint] = useState(null);
     const [isModalOpen, setIsModalOpen] = useState(false);
+    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         const fetchComplaints = async () => {
+            setLoading(true);
             try {
                 const response = await api.get('/admin/complaints');
                 setComplaints(response.data);
             } catch (error) {
                 console.error("Failed to fetch complaints", error);
+            } finally {
+                setLoading(false);
             }
         };
         fetchComplaints();
@@ -34,6 +39,16 @@ const AdminDashboard = () => {
     };
 
     const pendingComplaints = complaints.filter(c => c.status !== 'Resolved' && c.status !== 'Rejected').slice(0, 5);
+    
+    const resolvedCount = complaints.filter(c => c.status === 'Resolved').length;
+    const totalCount = complaints.length;
+    const resolutionRate = totalCount > 0 ? ((resolvedCount / totalCount) * 100).toFixed(1) : "0.0";
+
+    const categoryDistribution = ['Hostel', 'Academic', 'College', 'Other'].map(cat => {
+        const count = complaints.filter(c => c.category === cat).length;
+        const pct = totalCount > 0 ? Math.round((count / totalCount) * 100) : 0;
+        return { name: cat, pct, width: `${pct}%` };
+    });
     return (
         <div className="p-8 max-w-[1400px] mx-auto space-y-6">
             {/* Header */}
@@ -44,62 +59,73 @@ const AdminDashboard = () => {
 
             {/* Top 4 Cards */}
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-slate-700 flex flex-col justify-between h-36">
-                    <div className="flex justify-between items-start">
-                        <div className="w-8 h-8 rounded bg-blue-50 flex items-center justify-center text-blue-600">
-                            <ClipboardList className="w-4 h-4" />
+                {loading ? (
+                    <>
+                        <CardSkeleton />
+                        <CardSkeleton />
+                        <CardSkeleton />
+                        <CardSkeleton />
+                    </>
+                ) : (
+                    <>
+                        <div className="bg-white dark:bg-slate-800 rounded-xl p-6 shadow-sm border border-gray-100 dark:border-slate-700 flex flex-col justify-between h-36">
+                            <div className="flex justify-between items-start">
+                                <div className="w-8 h-8 rounded bg-blue-50 flex items-center justify-center text-blue-600">
+                                    <ClipboardList className="w-4 h-4" />
+                                </div>
+                                <span className="text-xs font-bold text-green-500 flex items-center"><ArrowUpRight className="w-3 h-3 mr-0.5" /> Live</span>
+                            </div>
+                            <div>
+                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Total Complaints</p>
+                                <p className="text-3xl font-bold text-gray-900 dark:text-white">{complaints.length}</p>
+                            </div>
                         </div>
-                        <span className="text-xs font-bold text-green-500 flex items-center"><ArrowUpRight className="w-3 h-3 mr-0.5" /> Live</span>
-                    </div>
-                    <div>
-                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Total Complaints</p>
-                        <p className="text-3xl font-bold text-gray-900 dark:text-white">{complaints.length}</p>
-                    </div>
-                </div>
 
-                <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between h-36">
-                    <div className="flex justify-between items-start">
-                        <div className="w-8 h-8 rounded bg-orange-50 flex items-center justify-center text-orange-500">
-                            <AlertCircle className="w-4 h-4" />
+                        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between h-36">
+                            <div className="flex justify-between items-start">
+                                <div className="w-8 h-8 rounded bg-orange-50 flex items-center justify-center text-orange-500">
+                                    <AlertCircle className="w-4 h-4" />
+                                </div>
+                                <span className="text-xs font-bold text-orange-500 flex items-center"><Minus className="w-3 h-3 mr-0.5" /> Action Req</span>
+                            </div>
+                            <div>
+                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Active Pending</p>
+                                <p className="text-3xl font-bold text-gray-900 dark:text-white">{complaints.filter(c => c.status === 'Pending' || c.status === 'In Progress').length}</p>
+                            </div>
                         </div>
-                        <span className="text-xs font-bold text-orange-500 flex items-center"><Minus className="w-3 h-3 mr-0.5" /> Action Req</span>
-                    </div>
-                    <div>
-                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Active Pending</p>
-                        <p className="text-3xl font-bold text-gray-900 dark:text-white">{complaints.filter(c => c.status === 'Pending' || c.status === 'In Progress').length}</p>
-                    </div>
-                </div>
 
-                <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between h-36">
-                    <div className="flex justify-between items-start">
-                        <div className="w-8 h-8 rounded bg-green-50 flex items-center justify-center text-green-500">
-                            <CheckCircle2 className="w-4 h-4" />
+                        <div className="bg-white rounded-xl p-6 shadow-sm border border-gray-100 flex flex-col justify-between h-36">
+                            <div className="flex justify-between items-start">
+                                <div className="w-8 h-8 rounded bg-green-50 flex items-center justify-center text-green-500">
+                                    <CheckCircle2 className="w-4 h-4" />
+                                </div>
+                                <span className="text-xs font-bold text-green-500 flex items-center"><ArrowUpRight className="w-3 h-3 mr-0.5" /> Done</span>
+                            </div>
+                            <div>
+                                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Resolved Cases</p>
+                                <p className="text-3xl font-bold text-gray-900 dark:text-white">{complaints.filter(c => c.status === 'Resolved').length}</p>
+                            </div>
                         </div>
-                        <span className="text-xs font-bold text-green-500 flex items-center"><ArrowUpRight className="w-3 h-3 mr-0.5" /> Done</span>
-                    </div>
-                    <div>
-                        <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1">Resolved Cases</p>
-                        <p className="text-3xl font-bold text-gray-900 dark:text-white">{complaints.filter(c => c.status === 'Resolved').length}</p>
-                    </div>
-                </div>
 
-                <div className="bg-[#0a1f5c] rounded-xl p-6 shadow-md flex flex-col justify-between h-36 relative overflow-hidden text-white">
-                    {/* Abstract background element */}
-                    <div className="absolute right-[-20px] bottom-[-20px] w-32 h-32 border-[16px] border-white/5 rounded-full"></div>
-                    <div className="absolute right-8 top-1/2 -translate-y-1/2 w-16 h-16 border-[8px] border-white/5 rounded-full flex gap-1 items-center justify-center">
-                        <div className="w-2 h-2 rounded-full bg-white/20"></div>
-                        <div className="w-2 h-2 rounded-full bg-white/20"></div>
-                    </div>
+                        <div className="bg-[#0a1f5c] rounded-xl p-6 shadow-md flex flex-col justify-between h-36 relative overflow-hidden text-white">
+                            {/* Abstract background element */}
+                            <div className="absolute right-[-20px] bottom-[-20px] w-32 h-32 border-[16px] border-white/5 rounded-full"></div>
+                            <div className="absolute right-8 top-1/2 -translate-y-1/2 w-16 h-16 border-[8px] border-white/5 rounded-full flex gap-1 items-center justify-center">
+                                <div className="w-2 h-2 rounded-full bg-white/20"></div>
+                                <div className="w-2 h-2 rounded-full bg-white/20"></div>
+                            </div>
 
-                    <div className="relative z-10 w-8 h-8 rounded bg-white/10 flex items-center justify-center">
-                        <Target className="w-4 h-4 text-white" />
-                    </div>
-                    <div className="relative z-10 mt-auto">
-                        <p className="text-[10px] font-bold text-blue-200 uppercase tracking-widest mb-1">Resolution Rate</p>
-                        <p className="text-3xl font-bold text-white mb-0.5">71.4%</p>
-                        <p className="text-[9px] text-blue-300">Global system efficiency index</p>
-                    </div>
-                </div>
+                            <div className="relative z-10 w-8 h-8 rounded bg-white/10 flex items-center justify-center">
+                                <Target className="w-4 h-4 text-white" />
+                            </div>
+                            <div className="relative z-10 mt-auto">
+                                <p className="text-[10px] font-bold text-blue-200 uppercase tracking-widest mb-1">Resolution Rate</p>
+                                <p className="text-3xl font-bold text-white mb-0.5">{resolutionRate}%</p>
+                                <p className="text-[9px] text-blue-300">Global system efficiency index</p>
+                            </div>
+                        </div>
+                    </>
+                )}
             </div>
 
             {/* Middle Section */}
@@ -114,12 +140,7 @@ const AdminDashboard = () => {
                         </div>
 
                         <div className="space-y-6">
-                            {[
-                                { name: 'Infrastructure', pct: 45, width: '45%' },
-                                { name: 'Sanitation', pct: 28, width: '28%' },
-                                { name: 'Public Safety', pct: 15, width: '15%' },
-                                { name: 'Utilities', pct: 12, width: '12%' }
-                            ].map((item, i) => (
+                            {categoryDistribution.map((item, i) => (
                                 <div key={i}>
                                     <div className="flex justify-between text-xs font-bold text-gray-700 dark:text-slate-300 mb-2">
                                         <span>{item.name}</span>
@@ -169,8 +190,14 @@ const AdminDashboard = () => {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50 dark:divide-slate-700">
-                                {pendingComplaints.length === 0 ? (
-                                    <tr><td colSpan="4" className="px-6 py-8 text-center text-gray-500 text-xs">No pending issues.</td></tr>
+                                {loading ? (
+                                    <>
+                                        <TableRowSkeleton cols={5} />
+                                        <TableRowSkeleton cols={5} />
+                                        <TableRowSkeleton cols={5} />
+                                    </>
+                                ) : pendingComplaints.length === 0 ? (
+                                    <tr><td colSpan="5" className="px-6 py-8 text-center text-gray-500 text-xs">No pending issues.</td></tr>
                                 ) : pendingComplaints.map((row, i) => (
                                     <tr key={i} className="hover:bg-gray-50/50 dark:hover:bg-slate-900/50 transition-colors">
                                         <td className="px-6 py-4 text-[11px] font-bold text-brand-primary">#RES-{String(row.id).padStart(4, '0')}</td>

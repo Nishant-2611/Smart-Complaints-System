@@ -22,12 +22,11 @@ const Complaint = sequelize.define('Complaint', {
     allowNull: false,
   },
   priority: {
-    type: DataTypes.STRING,
-    allowNull: true,
+    type: DataTypes.ENUM('Low', 'Medium', 'High'),
     defaultValue: 'Medium',
   },
   status: {
-    type: DataTypes.STRING,
+    type: DataTypes.ENUM('Pending', 'In Progress', 'Resolved', 'Rejected'),
     defaultValue: 'Pending',
   },
   image: {

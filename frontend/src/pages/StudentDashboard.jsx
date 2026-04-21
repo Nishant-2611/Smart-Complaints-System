@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import api from '../services/api';
 import ComplaintForm from '../components/ComplaintForm';
 import { Plus, Clock, FileText, CheckCircle, ChevronRight, Filter } from 'lucide-react';
+import Skeleton, { CardSkeleton, TableRowSkeleton } from '../components/Skeleton';
 
 const StudentDashboard = () => {
     const [complaints, setComplaints] = useState([]);
@@ -41,17 +42,6 @@ const StudentDashboard = () => {
         resolved: complaints.filter(c => c.status === 'Resolved').length
     };
 
-    const getStatusStyle = (status) => {
-        switch(status) {
-            case 'Pending': return 'bg-amber-50 text-amber-700 border-amber-100/50';
-            case 'In Progress': return 'glass text-brand-primary border-brand-primary/10';
-            case 'Resolved': return 'bg-emerald-600 text-white border-transparent shadow-sm shadow-emerald-200';
-            default: return 'bg-surface-container text-on-surface-variant border-transparent';
-        }
-    };
-
-    if (loading) return <div className="p-12 text-gray-500 font-medium tracking-widest uppercase text-xs">Loading Complaints...</div>;
-
     return (
         <div className="p-8 max-w-[1400px] mx-auto space-y-6">
             <header className="flex justify-between items-end mb-8">
@@ -69,7 +59,14 @@ const StudentDashboard = () => {
             </header>
 
             <section className="grid grid-cols-1 md:grid-cols-4 gap-6">
-                { [
+                {loading ? (
+                    <>
+                        <CardSkeleton />
+                        <CardSkeleton />
+                        <CardSkeleton />
+                        <CardSkeleton />
+                    </>
+                ) : [
                     { label: 'Total Complaints', value: stats.total, icon: FileText, color: 'text-brand-primary', bg: 'bg-blue-50 dark:bg-blue-900/20' },
                     { label: 'Pending', value: stats.pending, icon: Clock, color: 'text-orange-500', bg: 'bg-orange-50 dark:bg-orange-900/20' },
                     { label: 'In Progress', value: stats.inProgress, icon: Filter, color: 'text-brand-primary', bg: 'bg-blue-50 dark:bg-blue-900/20' },
@@ -112,9 +109,15 @@ const StudentDashboard = () => {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-50 dark:divide-slate-700">
-                                {complaints.length === 0 ? (
+                                {loading ? (
+                                    <>
+                                        <TableRowSkeleton cols={6} />
+                                        <TableRowSkeleton cols={6} />
+                                        <TableRowSkeleton cols={6} />
+                                    </>
+                                ) : complaints.length === 0 ? (
                                     <tr>
-                                        <td colSpan="5" className="px-6 py-12 text-center text-gray-500 text-sm font-medium italic">
+                                        <td colSpan="6" className="px-6 py-12 text-center text-gray-500 text-sm font-medium italic">
                                             No complaints found. Click 'Raise New Complaint' to begin.
                                         </td>
                                     </tr>

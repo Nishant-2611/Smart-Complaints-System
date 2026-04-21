@@ -1,11 +1,12 @@
 import React, { useState, useContext } from 'react';
 import { AuthContext } from '../context/AuthContext';
 import { useNavigate, Link } from 'react-router-dom';
-import { ShieldCheck, Mail, Lock, Landmark, CheckCircle2, ArrowRight } from 'lucide-react';
+import { ShieldCheck, Mail, Lock, Landmark, CheckCircle2, ArrowRight, Eye, EyeOff } from 'lucide-react';
 
 const Login = () => {
     const [email, setEmail] = useState('');
     const [password, setPassword] = useState('');
+    const [showPassword, setShowPassword] = useState(false);
     const [error, setError] = useState('');
     const { login } = useContext(AuthContext);
     const navigate = useNavigate();
@@ -34,10 +35,6 @@ const Login = () => {
                     <div className="w-10 h-10 bg-white rounded-xl flex items-center justify-center text-[#0a1f5c] shadow-lg">
                         <Landmark className="w-6 h-6" />
                     </div>
-                    <div>
-                        <h1 className="text-xl font-bold tracking-tight">Resolution Atelier</h1>
-                        <p className="text-[10px] uppercase tracking-[0.2em] font-bold text-blue-200">Governance Portal</p>
-                    </div>
                 </div>
 
                 <div className="relative z-10 space-y-8">
@@ -64,11 +61,6 @@ const Login = () => {
                 </div>
 
                 <div className="relative z-10 flex items-center justify-between text-[11px] font-bold text-blue-300 uppercase tracking-widest border-t border-white/10 pt-8">
-                    <span>© 2026 Resolution Atelier</span>
-                    <div className="flex gap-6">
-                        <span className="hover:text-white cursor-pointer transition-colors">Security Protocol</span>
-                        <span className="hover:text-white cursor-pointer transition-colors">Legal Dossier</span>
-                    </div>
                 </div>
             </div>
 
@@ -79,7 +71,6 @@ const Login = () => {
                         <div className="w-10 h-10 bg-[#0a1f5c] rounded-xl flex items-center justify-center text-white">
                             <Landmark className="w-6 h-6" />
                         </div>
-                        <h1 className="text-xl font-bold text-gray-900 dark:text-white">Resolution Atelier</h1>
                     </div>
 
                     <div className="mb-10">
@@ -122,13 +113,20 @@ const Login = () => {
                                     <Lock className="h-4 w-4 text-gray-400 group-focus-within:text-brand-primary transition-colors" />
                                 </div>
                                 <input 
-                                    type="password" 
+                                    type={showPassword ? "text" : "password"} 
                                     required 
                                     placeholder="••••••••"
-                                    className="w-full pl-11 pr-5 py-3.5 bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 focus:border-brand-primary dark:focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/5 outline-none transition-all duration-300 text-sm font-medium dark:text-white shadow-sm" 
+                                    className="w-full pl-11 pr-12 py-3.5 bg-white dark:bg-slate-800 rounded-xl border border-gray-100 dark:border-slate-700 focus:border-brand-primary dark:focus:border-brand-primary focus:ring-4 focus:ring-brand-primary/5 outline-none transition-all duration-300 text-sm font-medium dark:text-white shadow-sm" 
                                     value={password} 
                                     onChange={(e) => setPassword(e.target.value)} 
                                 />
+                                <button
+                                    type="button"
+                                    onClick={() => setShowPassword(!showPassword)}
+                                    className="absolute inset-y-0 right-0 pr-4 flex items-center text-gray-400 hover:text-brand-primary transition-colors"
+                                >
+                                    {showPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
+                                </button>
                             </div>
                         </div>
 

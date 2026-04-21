@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { X, CheckCircle2, AlertTriangle, Send, Paperclip, ExternalLink } from 'lucide-react';
+import { X, CheckCircle2, AlertTriangle, Send, Paperclip, ExternalLink, Clock } from 'lucide-react';
 import api from '../services/api';
 
 const ResolutionModal = ({ isOpen, onClose, complaint, onResolved }) => {
@@ -78,20 +78,27 @@ const ResolutionModal = ({ isOpen, onClose, complaint, onResolved }) => {
                     <form onSubmit={handleSubmit} className="space-y-6">
                         <div className="space-y-3">
                             <label className="block text-[10px] font-bold uppercase tracking-widest text-gray-400 ml-1">Resolution Outcome</label>
-                            <div className="grid grid-cols-2 gap-4">
+                            <div className="grid grid-cols-3 gap-3">
+                                <button 
+                                    type="button"
+                                    onClick={() => setStatus('In Progress')}
+                                    className={`flex flex-col items-center justify-center gap-1 py-3 rounded-lg border-2 transition-all font-bold text-[10px] uppercase tracking-wider ${status === 'In Progress' ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/20 text-blue-700 dark:text-blue-400' : 'border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 text-gray-400 dark:text-slate-500 hover:border-gray-200 dark:hover:border-slate-600'}`}
+                                >
+                                    <Clock className="w-4 h-4" /> Investigating
+                                </button>
                                 <button 
                                     type="button"
                                     onClick={() => setStatus('Resolved')}
-                                    className={`flex items-center justify-center gap-2 py-3 rounded-lg border-2 transition-all font-bold text-sm ${status === 'Resolved' ? 'border-green-500 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400' : 'border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 text-gray-400 dark:text-slate-500 hover:border-gray-200 dark:hover:border-slate-600'}`}
+                                    className={`flex flex-col items-center justify-center gap-1 py-3 rounded-lg border-2 transition-all font-bold text-[10px] uppercase tracking-wider ${status === 'Resolved' ? 'border-green-500 bg-green-50 dark:bg-green-900/20 text-green-700 dark:text-green-400' : 'border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 text-gray-400 dark:text-slate-500 hover:border-gray-200 dark:hover:border-slate-600'}`}
                                 >
-                                    <CheckCircle2 className="w-4 h-4" /> Acceptable
+                                    <CheckCircle2 className="w-4 h-4" /> Resolved
                                 </button>
                                 <button 
                                     type="button"
                                     onClick={() => setStatus('Rejected')}
-                                    className={`flex items-center justify-center gap-2 py-3 rounded-lg border-2 transition-all font-bold text-sm ${status === 'Rejected' ? 'border-red-500 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400' : 'border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 text-gray-400 dark:text-slate-500 hover:border-gray-200 dark:hover:border-slate-600'}`}
+                                    className={`flex flex-col items-center justify-center gap-1 py-3 rounded-lg border-2 transition-all font-bold text-[10px] uppercase tracking-wider ${status === 'Rejected' ? 'border-red-500 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-400' : 'border-gray-100 dark:border-slate-700 bg-gray-50 dark:bg-slate-900 text-gray-400 dark:text-slate-500 hover:border-gray-200 dark:hover:border-slate-600'}`}
                                 >
-                                    <AlertTriangle className="w-4 h-4" /> Not Acceptable
+                                    <AlertTriangle className="w-4 h-4" /> Rejected
                                 </button>
                             </div>
                         </div>
@@ -119,9 +126,9 @@ const ResolutionModal = ({ isOpen, onClose, complaint, onResolved }) => {
                             <button 
                                 type="submit" 
                                 disabled={loading || !!feedback.msg} 
-                                className={`px-6 py-2 ${status === 'Rejected' ? 'bg-red-600 hover:bg-red-700' : 'bg-brand-primary hover:bg-blue-800'} text-white text-[11px] font-bold uppercase tracking-widest rounded-lg shadow-md transition-all flex items-center gap-2 ${(loading || !!feedback.msg) ? 'opacity-70' : ''}`}
+                                className={`px-6 py-2 ${status === 'Rejected' ? 'bg-red-600 hover:bg-red-700' : status === 'In Progress' ? 'bg-blue-600 hover:bg-blue-700' : 'bg-brand-primary hover:bg-blue-800'} text-white text-[11px] font-bold uppercase tracking-widest rounded-lg shadow-md transition-all flex items-center gap-2 ${(loading || !!feedback.msg) ? 'opacity-70' : ''}`}
                             >
-                                <Send className="w-3 h-3" /> {loading ? 'Processing...' : feedback.msg ? 'Done' : 'Submit Resolution'}
+                                <Send className="w-3 h-3" /> {loading ? 'Processing...' : feedback.msg ? 'Done' : 'Submit Update'}
                             </button>
                         </div>
                     </form>

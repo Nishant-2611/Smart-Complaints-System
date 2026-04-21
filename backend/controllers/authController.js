@@ -18,7 +18,8 @@ exports.register = async (req, res) => {
             name,
             email,
             password: hashedPassword,
-            role: role || 'student'
+            role: role || 'student',
+            avatar: req.body.avatar || null
         });
 
         res.status(201).json({ message: "User registered successfully!" });
@@ -52,6 +53,7 @@ exports.login = async (req, res) => {
             name: user.name,
             email: user.email,
             role: user.role,
+            avatar: user.avatar,
             accessToken: token
         });
     } catch (error) {
@@ -80,7 +82,7 @@ exports.updateProfile = async (req, res) => {
 
         res.status(200).json({ 
             message: "Profile updated successfully!",
-            user: { id: user.id, name: user.name, email: user.email, role: user.role }
+            user: { id: user.id, name: user.name, email: user.email, role: user.role, avatar: user.avatar }
         });
     } catch (error) {
         res.status(500).json({ message: "Error updating profile", error: error.message });

@@ -17,7 +17,7 @@ exports.createComplaint = async (req, res) => {
             title,
             description,
             category,
-            priority: 'Medium',
+            priority: priority || 'Medium',
             image,
             user_id: req.user.id
         };

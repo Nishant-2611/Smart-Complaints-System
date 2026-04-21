@@ -112,8 +112,12 @@ const Topbar = () => {
                         <p className="text-sm font-bold text-gray-900 dark:text-white">{user?.name || "Operative"}</p>
                         <p className="text-[10px] text-gray-500 dark:text-slate-400 font-medium capitalize">{user?.role || "System User"}</p>
                     </div>
-                    <div className="w-10 h-10 rounded-lg bg-brand-primary/10 overflow-hidden border border-brand-primary/20 flex items-center justify-center text-brand-primary font-bold">
-                        {user?.name ? user.name.charAt(0) : "A"}
+                    <div className="w-10 h-10 rounded-lg overflow-hidden border border-brand-primary/20 flex items-center justify-center bg-brand-primary/10">
+                        {user?.avatar ? (
+                            <img src={user.avatar} alt="Profile" className="w-full h-full object-cover" />
+                        ) : (
+                            <img src={`https://ui-avatars.com/api/?name=${user?.name || 'User'}&background=0a1f5c&color=fff&bold=true`} alt="Avatar" className="w-full h-full object-cover" />
+                        )}
                     </div>
                 </div>
             </div>

@@ -3,6 +3,7 @@ import api from '../services/api';
 import { AuthContext } from '../context/AuthContext';
 import { Filter, MoreVertical, Search, CheckCircle2, AlertCircle, Paperclip, Clock, ChevronRight } from 'lucide-react';
 import ResolutionModal from '../components/ResolutionModal';
+import { TableRowSkeleton } from '../components/Skeleton';
 
 const Complaints = () => {
     const [complaints, setComplaints] = useState([]);
@@ -64,7 +65,7 @@ const Complaints = () => {
         setIsModalOpen(true);
     };
 
-    if (loading) return <div className="p-8 text-sm text-gray-500">Loading complaints...</div>;
+
 
     return (
         <div className="p-8 max-w-[1400px] mx-auto space-y-6">
@@ -140,7 +141,15 @@ const Complaints = () => {
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50 dark:divide-slate-700">
-                            {filteredComplaints.length === 0 ? (
+                            {loading ? (
+                                <>
+                                    <TableRowSkeleton cols={7} />
+                                    <TableRowSkeleton cols={7} />
+                                    <TableRowSkeleton cols={7} />
+                                    <TableRowSkeleton cols={7} />
+                                    <TableRowSkeleton cols={7} />
+                                </>
+                            ) : filteredComplaints.length === 0 ? (
                                 <tr>
                                     <td colSpan="7" className="px-6 py-8 text-center text-sm text-gray-500">No matching history records found.</td>
                                 </tr>
@@ -173,7 +182,7 @@ const Complaints = () => {
                                         </td>
                                         <td className="px-6 py-6 text-right">
                                             <div className="flex justify-end gap-3">
-                                                {user.role === 'admin' && row.status === 'Pending' && (
+                                                {user.role === 'admin' && (row.status === 'Pending' || row.status === 'In Progress') && (
                                                     <button onClick={() => openResolutionModal(row)} className="text-[11px] font-bold text-brand-primary hover:underline">Resolve</button>
                                                 )}
                                                 <button className="text-gray-300 hover:text-gray-500"><MoreVertical className="w-4 h-4" /></button>
